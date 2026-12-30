@@ -11,7 +11,7 @@ declare(strict_types=1);
 namespace Websource\SocialLogin\Guide;
 
 /**
- * Guides pas à pas intégrés (fr / en). Le contenu est écrit par nous (HTML de confiance restreint) ;
+ * Guides pas à pas intégrés (fr / en / es). Le contenu est écrit par nous (HTML de confiance restreint) ;
  * les valeurs dynamiques (URL de rappel, domaine…) sont toujours échappées avant insertion.
  */
 final class GuideCatalog
@@ -29,7 +29,7 @@ final class GuideCatalog
     /** @return array<string,mixed> */
     public function data(string $iso): array
     {
-        $iso = $iso === 'en' ? 'en' : 'fr';
+        $iso = in_array($iso, ['en', 'fr', 'es'], true) ? $iso : 'fr';
         if (!isset($this->cache[$iso])) {
             $file = $this->dir . '/data_' . $iso . '.php';
             $this->cache[$iso] = is_file($file) ? (array) include $file : [];

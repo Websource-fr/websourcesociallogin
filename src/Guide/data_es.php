@@ -1,0 +1,227 @@
+<?php
+
+/**
+ * @author    Websource
+ * @copyright Websource
+ * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License 3.0 (AFL-3.0)
+ */
+
+/**
+ * Guías paso a paso (español). Etiquetas HTML permitidas: strong, em, code, br, ul, ol, li.
+ * Variables: {callback} (URL de retorno exacta, con botón de copiar), {origin}, {domain}, {scopes}.
+ */
+return [
+    'google' => [
+        'intro' => 'Google usa OpenID Connect: el módulo valida la firma del id_token y solo acepta el correo si Google lo ha verificado. Calcula unos 10 minutos. Sin coste.',
+        'console' => ['Google Cloud Console', 'https://console.cloud.google.com/apis/credentials'],
+        'steps' => [
+            ['title' => 'Crea (o selecciona) un proyecto de Google Cloud', 'path' => 'console.cloud.google.com > selector de proyectos (barra superior) > Nuevo proyecto',
+                'body' => 'Inicia sesión con la cuenta de Google de tu empresa. Haz clic en el selector de proyectos y luego en <strong>Nuevo proyecto</strong>. Ponle el nombre de tu tienda y confirma.'],
+            ['title' => 'Configura la pantalla de consentimiento de OAuth', 'path' => 'Menú ☰ > APIs y servicios > Pantalla de consentimiento de OAuth (o «Google Auth Platform > Branding»)',
+                'body' => 'Es la ventana que ven tus clientes al iniciar sesión. Elige el tipo de usuario <strong>Externo</strong>.',
+                'fields' => [['Nombre de la aplicación', 'el nombre de tu tienda'], ['Correo de asistencia al usuario', 'una dirección que leas de verdad'], ['Dominios autorizados', '{domain}'], ['Enlace a la política de privacidad', '{origin}/ (tu página de «política de privacidad»)'], ['Datos de contacto del desarrollador', 'tu correo electrónico']]],
+            ['title' => 'Declara los permisos (ámbitos)', 'path' => 'Pantalla de consentimiento > Acceso a datos (Ámbitos) > Añadir o eliminar ámbitos',
+                'body' => 'Añade solo los tres ámbitos «no sensibles»: <code>openid</code>, <code>.../auth/userinfo.email</code> y <code>.../auth/userinfo.profile</code>. No activan una revisión exhaustiva por parte de Google.'],
+            ['title' => 'Crea el ID de cliente de OAuth', 'path' => 'Menú ☰ > APIs y servicios > Credenciales > + Crear credenciales > ID de cliente de OAuth',
+                'body' => 'Tipo de aplicación: <strong>Aplicación web</strong>. En <strong>URIs de redireccionamiento autorizados</strong>, pega la dirección de abajo exactamente (https, sin espacios, sin «/» final de más).',
+                'fields' => [['Tipo de aplicación', 'Aplicación web'], ['Nombre', 'Inicio de sesión de la tienda'], ['Orígenes de JavaScript autorizados', 'déjalo vacío (no es necesario)'], ['URIs de redireccionamiento autorizados', '{callback}']]],
+            ['title' => 'Copia el ID de cliente y el secreto de cliente en el módulo', 'path' => 'Cuadro «Cliente de OAuth creado» > ID de cliente + Secreto de cliente',
+                'body' => 'Copia el <strong>ID de cliente</strong> (termina en <code>.apps.googleusercontent.com</code>) y el <strong>Secreto de cliente</strong>, pégalos en los campos de este módulo, activa Google y guarda. Después, el secreto ya no se muestra en claro.'],
+            ['title' => 'Pasa a producción', 'path' => 'Pantalla de consentimiento > Estado de publicación > Publicar aplicación',
+                'body' => 'Mientras la aplicación esté en <strong>Prueba</strong>, solo pueden iniciar sesión los «usuarios de prueba» que indiques (100 como máximo) y su autorización caduca a los 7 días. Haz clic en <strong>Publicar aplicación</strong> (estado «En producción»). Con solo los ámbitos no sensibles anteriores, no se exige verificación por parte de Google.'],
+        ],
+        'scopes' => 'Ámbitos solicitados: <code>{scopes}</code>. El módulo recibe: identificador de Google (sub), correo electrónico, estado de verificación del correo, nombre y apellidos. Nada más.',
+        'errors' => [
+            ['Error 400: redirect_uri_mismatch', 'La URI de redireccionamiento introducida en Google no es estrictamente idéntica a {callback}. Comprueba el https, el nombre de dominio (con o sin www) y cualquier «/» final de más. Los cambios pueden tardar unos minutos en surtir efecto.'],
+            ['Error 403: access_denied / «App has not completed the Google verification process»', 'La aplicación sigue en modo Prueba y tu cuenta no está entre los usuarios de prueba: añádela o publica la aplicación (paso 6).'],
+            ['Error 401: invalid_client', 'El ID de cliente o el secreto de cliente son incorrectos o se han regenerado. Vuelve a pegarlos desde la página Credenciales.'],
+            ['«Google hasn\'t verified this app»', 'Es de esperar si solicitas ámbitos sensibles. Quédate con los tres ámbitos del paso 3.'],
+            ['Error 400: invalid_request («Google policies prohibit...»)', 'Una URI de redireccionamiento no es https, o el dominio no está declarado en la pantalla de consentimiento.'],
+        ],
+        'links' => [['Consola de credenciales de Google', 'https://console.cloud.google.com/apis/credentials'], ['Documentación de Google OpenID Connect', 'https://developers.google.com/identity/openid-connect/openid-connect']],
+    ],
+
+    'facebook' => [
+        'intro' => 'Facebook Login (Meta). Los permisos <code>public_profile</code> y <code>email</code> se conceden de forma predeterminada, sin revisión de la aplicación. Calcula unos 15 minutos. Gratis.',
+        'console' => ['Meta for Developers', 'https://developers.facebook.com/apps/'],
+        'steps' => [
+            ['title' => 'Crea una aplicación de Meta', 'path' => 'developers.facebook.com > Mis apps > Crear app',
+                'body' => 'Inicia sesión con una cuenta de Facebook (que pasa a ser «cuenta de desarrollador»). Haz clic en <strong>Crear app</strong>, introduce el nombre de tu tienda y tu correo electrónico. Para el caso de uso, elige <strong>Autenticar y solicitar datos de usuarios con Facebook Login</strong>. Tipo de app: «Consumidor» u «Otro», según el asistente.'],
+            ['title' => 'Rellena la información básica', 'path' => 'Configuración de la app > Básica',
+                'body' => 'Rellena lo necesario para pasar a Live y luego copia el <strong>ID de la app</strong> y el <strong>Secreto de la app</strong> (botón «Mostrar», te pedirá tu contraseña de Facebook).',
+                'fields' => [['Dominios de la app', '{domain}'], ['URL de la política de privacidad', 'tu página de política de privacidad (obligatoria)'], ['URL de los términos del servicio', 'tu página de términos y condiciones (recomendada)'], ['Icono de la app (1024 x 1024)', 'tu logotipo'], ['Categoría', 'Compras / Comercio']]],
+            ['title' => 'Configura Facebook Login', 'path' => 'Panel > Casos de uso > Facebook Login > Personalizar > Configuración (o Productos > Facebook Login > Configuración)',
+                'body' => 'Activa <strong>Client OAuth login</strong> y <strong>Web OAuth login</strong>, <strong>Enforce HTTPS</strong> y <strong>Strict Mode</strong> para las URIs de redireccionamiento, y pega la dirección de abajo.',
+                'fields' => [['URIs de redireccionamiento de OAuth válidas', '{callback}']]],
+            ['title' => 'Comprueba los permisos', 'path' => 'Casos de uso > Facebook Login > Permisos y funciones',
+                'body' => 'Asegúrate de que <code>public_profile</code> y <code>email</code> están en «Acceso estándar» (lo están de forma predeterminada). Para estos dos no se necesita revisión de la aplicación.'],
+            ['title' => 'Pega el ID y el secreto en el módulo', 'path' => 'Este módulo > Facebook',
+                'body' => 'ID de la app = «Client ID», Secreto de la app = «Client Secret». Activa Facebook y guarda.'],
+            ['title' => 'Pon la aplicación en modo Live', 'path' => 'Franja superior del panel > «Modo de la app»: Desarrollo → Live',
+                'body' => 'En modo <strong>Desarrollo</strong>, solo pueden iniciar sesión los administradores, desarrolladores y probadores de la app. Pasa a <strong>Live</strong> una vez rellenadas la política de privacidad y la categoría. La «verificación de empresa» solo es necesaria para acceso avanzado, no para public_profile + email.'],
+        ],
+        'scopes' => 'Permisos solicitados: <code>{scopes}</code>. El módulo recibe: identificador de Facebook (id), nombre, apellidos y correo electrónico si existe. Facebook solo devuelve correos confirmados.',
+        'errors' => [
+            ['«URL Blocked: This redirect failed» / redirect_uri is not whitelisted', 'La URI introducida en «URIs de redireccionamiento de OAuth válidas» difiere de {callback}. Cópiala con el botón, activa Strict Mode y vuelve a intentarlo.'],
+            ['«Feature Unavailable» / «App not active»', 'La aplicación está en modo Desarrollo y tu cuenta no tiene ningún rol en ella. Añádela en Roles de la app o pasa a Live (paso 6).'],
+            ['«Can\'t load URL: The domain of this URL isn\'t included in the app\'s domains»', 'Añade {domain} en Configuración > Básica > Dominios de la app.'],
+            ['No se recibe ningún correo electrónico', 'El cliente no tiene un correo confirmado en Facebook o ha desmarcado el permiso. Entonces el módulo le pide que introduzca su correo, que confirma mediante un enlace.'],
+            ['Invalid client_secret / Error validating client secret', 'El secreto de la app se ha regenerado o se ha copiado mal: vuelve a pegarlo.'],
+        ],
+        'links' => [['Mis apps de Meta', 'https://developers.facebook.com/apps/'], ['Documentación de Facebook Login', 'https://developers.facebook.com/docs/facebook-login/web']],
+    ],
+
+    'x' => [
+        'intro' => 'X (antes Twitter): OAuth 2.0 con PKCE, tipo de aplicación «cliente confidencial». El correo electrónico solo se facilita si tu aplicación tiene permiso para acceder a él (ámbito <code>users.email</code>); de lo contrario, el módulo se lo pedirá al cliente. Los planes y cuotas de la API de X cambian con el tiempo: consúltalos en el portal.',
+        'console' => ['Portal para desarrolladores de X', 'https://developer.x.com/en/portal/dashboard'],
+        'steps' => [
+            ['title' => 'Abre una cuenta de desarrollador de X', 'path' => 'developer.x.com > Portal para desarrolladores',
+                'body' => 'Inicia sesión con la cuenta de X de tu empresa y acepta el acuerdo de desarrollador (describe el uso: «iniciar sesión de los clientes de mi tienda con su cuenta de X»).'],
+            ['title' => 'Crea un Proyecto y una App', 'path' => 'Portal para desarrolladores > Proyectos y apps > + Añadir proyecto (luego Añadir app)',
+                'body' => 'La app debe estar asociada a un <strong>Proyecto</strong> (de lo contrario la API responde «client-not-enrolled»).'],
+            ['title' => 'Activa la autenticación de usuarios (OAuth 2.0)', 'path' => 'Tu app > Configuración > Configuración de autenticación de usuario > Configurar',
+                'body' => 'Aquí es donde se configura el inicio de sesión.',
+                'fields' => [['Permisos de la app', 'Lectura (solo lectura es suficiente)'], ['Solicitar correo electrónico a los usuarios', 'marca si está disponible (requiere las dos URL siguientes)'], ['Tipo de app', 'Web App, Automated App or Bot (= Cliente confidencial)'], ['Callback URI / URL de redireccionamiento', '{callback}'], ['URL del sitio web', '{origin}'], ['Términos de servicio / Política de privacidad', 'URL de tus términos y condiciones y de tu política de privacidad']]],
+            ['title' => 'Obtén el Client ID y el Client Secret', 'path' => 'Tu app > Claves y tokens > Client ID y Client Secret de OAuth 2.0',
+                'body' => 'Haz clic en <strong>Generate</strong> (o Regenerate). El <strong>Client Secret solo se muestra una vez</strong>: cópialo de inmediato. No uses «API Key / API Secret» ni el «Bearer Token»: son otros mecanismos (OAuth 1.0a).'],
+            ['title' => 'Elige los ámbitos', 'path' => 'Este módulo > X > Ámbitos',
+                'body' => 'Predeterminado: <code>users.read tweet.read users.email</code>. Si X responde «invalid_scope», elimina <code>users.email</code>: el inicio de sesión funcionará y el módulo pedirá el correo al cliente.'],
+            ['title' => 'Pega las credenciales en el módulo', 'path' => 'Este módulo > X',
+                'body' => 'Client ID, Client Secret, activa X y guarda.'],
+            ['title' => 'Pasar a producción', 'path' => 'Portal para desarrolladores > tu app > Configuración',
+                'body' => 'X no tiene modo «desarrollo / producción»: la app es utilizable en cuanto se crea. Eso sí, comprueba el nivel de acceso (Free, Basic...) y sus cuotas de peticiones: una tienda con mucho tráfico puede superar los límites de un plan gratuito.'],
+        ],
+        'scopes' => 'Ámbitos solicitados: <code>{scopes}</code>. El módulo recibe: identificador de X (id), nombre visible y, si está permitido, el correo confirmado (confirmed_email).',
+        'errors' => [
+            ['«Something went wrong. You weren\'t able to give access to the App»', 'La URL de retorno registrada en X difiere de {callback} (https, dominio, «/» final). Corrígela en Configuración de autenticación de usuario.'],
+            ['invalid_scope', 'El ámbito <code>users.email</code> no está permitido para tu app: elimínalo de los ámbitos del módulo.'],
+            ['client-not-enrolled / 403', 'La app no está en un Proyecto, o tu nivel de acceso no incluye el endpoint /2/users/me.'],
+            ['429 Too Many Requests', 'Cuota del plan de X superada: espera o cambia de plan.'],
+            ['No se recibe ningún correo electrónico', 'Es de esperar si el correo no está permitido o no está confirmado en X: el cliente introduce su correo y lo confirma mediante un enlace.'],
+        ],
+        'links' => [['Portal para desarrolladores de X', 'https://developer.x.com/en/portal/dashboard'], ['Documentación de OAuth 2.0 (X)', 'https://docs.x.com/resources/fundamentals/authentication/oauth-2-0/authorization-code']],
+    ],
+
+    'linkedin' => [
+        'intro' => 'LinkedIn mediante el producto «Sign In with LinkedIn using OpenID Connect» (OpenID Connect estándar). Para crear la app se requiere una página de empresa de LinkedIn. Calcula unos 10 minutos. Gratis.',
+        'console' => ['Portal para desarrolladores de LinkedIn', 'https://www.linkedin.com/developers/apps'],
+        'steps' => [
+            ['title' => 'Crea la app', 'path' => 'linkedin.com/developers/apps > Create app',
+                'body' => 'Rellena los campos; la página de LinkedIn debe pertenecer a tu empresa (debes ser administrador de ella).',
+                'fields' => [['Nombre de la app', 'el nombre de tu tienda'], ['Página de LinkedIn', 'la página de LinkedIn de tu empresa'], ['URL de la política de privacidad', 'tu política de privacidad'], ['Logotipo de la app', 'tu logotipo (mínimo 100×100 px)']]],
+            ['title' => 'Añade el producto «Sign In with LinkedIn using OpenID Connect»', 'path' => 'Tu app > pestaña Productos',
+                'body' => 'Haz clic en <strong>Request access</strong> junto a «Sign In with LinkedIn using OpenID Connect» (el acceso se concede de inmediato). Sin este producto, LinkedIn responde «unauthorized_scope_error».'],
+            ['title' => 'Declara la URL de redireccionamiento', 'path' => 'Tu app > pestaña Auth > Configuración de OAuth 2.0 > Authorized redirect URLs for your app',
+                'body' => 'Haz clic en el lápiz, <strong>Add redirect URL</strong>, pega la dirección de abajo y pulsa Update.',
+                'fields' => [['Authorized redirect URLs', '{callback}']]],
+            ['title' => 'Copia el Client ID y el Client Secret', 'path' => 'Tu app > pestaña Auth > Application credentials',
+                'body' => 'Copia el <strong>Client ID</strong> y el <strong>Primary Client Secret</strong>, pégalos en este módulo, activa LinkedIn y guarda.'],
+            ['title' => 'Verifica la app', 'path' => 'Tu app > pestaña Settings > Verify',
+                'body' => 'Haz clic en <strong>Verify</strong>: LinkedIn genera un enlace que debe aprobar el administrador de la página. Una app sin verificar puede mostrar un aviso a los clientes. No hay un modo «live» aparte: la app funciona en cuanto se añade el producto.'],
+        ],
+        'scopes' => 'Ámbitos solicitados: <code>{scopes}</code> (openid, profile, email). El módulo recibe: identificador de LinkedIn (sub), nombre, apellidos, correo electrónico y su estado de verificación.',
+        'errors' => [
+            ['redirect_uri doesn\'t match / Bummer, something went wrong', 'La URL registrada en la pestaña Auth difiere de {callback}. Debe ser idéntica carácter a carácter.'],
+            ['unauthorized_scope_error / scope not authorized', 'No se ha añadido el producto «Sign In with LinkedIn using OpenID Connect» (pestaña Productos): añádelo.'],
+            ['invalid_client_id / invalid_client_secret', 'Vuelve a copiar el Client ID y el Primary Client Secret desde la pestaña Auth (no el identificador de la página).'],
+            ['No hay correo electrónico (o sin verificar)', 'El miembro no tiene un correo confirmado: el módulo pide su correo y lo confirma mediante un enlace.'],
+        ],
+        'links' => [['Mis apps de LinkedIn', 'https://www.linkedin.com/developers/apps'], ['Documentación de Sign In with LinkedIn (OpenID Connect)', 'https://learn.microsoft.com/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2']],
+    ],
+
+    'microsoft' => [
+        'intro' => 'Microsoft Entra ID (cuentas profesionales o educativas, y cuentas personales de Outlook, Hotmail y Xbox). Importante: Microsoft no garantiza que el correo de una cuenta profesional pertenezca a su titular; por eso el módulo solo lo trata como verificado si Microsoft lo certifica (claim <code>xms_edov</code>) y, en caso contrario, pide una confirmación del correo.',
+        'console' => ['Centro de administración de Microsoft Entra', 'https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade/quickStartType~/null/sourceType/Microsoft_AAD_IAM'],
+        'steps' => [
+            ['title' => 'Registra una aplicación', 'path' => 'entra.microsoft.com > Identidad > Aplicaciones > Registros de aplicaciones > + Nuevo registro',
+                'body' => 'Necesitas una cuenta de Azure/Entra (una cuenta de Microsoft gratuita basta para crear el inquilino).',
+                'fields' => [['Nombre', 'el nombre de tu tienda'], ['Tipos de cuenta admitidos', 'Cuentas en cualquier directorio organizativo (cualquier inquilino de Microsoft Entra ID - Multinquilino) y cuentas personales de Microsoft (p. ej. Skype, Xbox)'], ['URI de redireccionamiento - plataforma', 'Web'], ['URI de redireccionamiento', '{callback}']]],
+            ['title' => 'Anota el ID de aplicación (cliente)', 'path' => 'Tu registro > Información general',
+                'body' => 'Copia el <strong>ID de aplicación (cliente)</strong>: es el Client ID. El campo «Tenant» del módulo se queda en <code>common</code> (cuentas profesionales y personales). Usa <code>consumers</code> para solo cuentas personales, <code>organizations</code> para solo cuentas profesionales, o el ID de directorio (inquilino) para un único directorio.'],
+            ['title' => 'Crea un secreto de cliente', 'path' => 'Certificados y secretos > Secretos de cliente > + Nuevo secreto de cliente',
+                'body' => 'Elige una duración (24 meses como máximo) y copia de inmediato la columna <strong>Valor</strong> (no el «Secret ID»). No se volverá a mostrar. <strong>Anota la fecha de caducidad</strong>: cuando caduque, el inicio de sesión dejará de funcionar hasta que crees un nuevo secreto.'],
+            ['title' => 'Comprueba los permisos', 'path' => 'Permisos de API',
+                'body' => 'Microsoft Graph, permisos delegados: <code>openid</code>, <code>profile</code>, <code>email</code> (y User.Read de forma predeterminada). Estos permisos no requieren consentimiento de administrador.'],
+            ['title' => 'Añade claims opcionales (recomendado)', 'path' => 'Configuración de tokens > + Agregar claim opcional > ID',
+                'body' => 'Añade <code>email</code>, <code>given_name</code>, <code>family_name</code> y, si se ofrece, <code>xms_edov</code> (dominio de correo verificado). Acepta activar el permiso «email» de Graph si Entra lo propone.'],
+            ['title' => 'Personalización y paso a producción', 'path' => 'Personalización y propiedades',
+                'body' => 'Rellena el logotipo, las URL de los términos del servicio y de la declaración de privacidad y, si es posible, la <strong>verificación del publicador</strong> (elimina la etiqueta «sin verificar» en la pantalla de consentimiento). No hay un modo «prueba» que abandonar: la app es utilizable en cuanto se registra. En algunas organizaciones, un administrador debe aprobar la app para sus usuarios.'],
+        ],
+        'scopes' => 'Ámbitos solicitados: <code>{scopes}</code>. El módulo recibe: identificador (inquilino + objeto), nombre y correo electrónico (preferiblemente el claim email).',
+        'errors' => [
+            ['AADSTS50011: The reply URL does not match', 'La URI de redireccionamiento del registro (plataforma «Web») difiere de {callback}. Corrígela en Autenticación.'],
+            ['AADSTS7000215: Invalid client secret', 'Has copiado el «Secret ID» en lugar del <strong>Valor</strong>, o el secreto ha caducado: crea uno nuevo.'],
+            ['AADSTS700016 / AADSTS50020: Application not found in the tenant', 'El tipo de cuenta del registro o el campo «Tenant» del módulo no coinciden (p. ej. cuenta personal con el inquilino «organizations»).'],
+            ['AADSTS65001: Consent required', 'Un administrador de la organización del cliente debe aprobar la app, o el cliente debe aceptar la solicitud.'],
+            ['Se vuelve a pedir el correo electrónico al cliente', 'Es de esperar: Microsoft no certifica la propiedad del correo (protección contra el ataque nOAuth). Añadir el claim <code>xms_edov</code> (paso 5) evita este paso cuando Microsoft lo facilita.'],
+        ],
+        'links' => [['Registros de aplicaciones de Entra', 'https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade/quickStartType~/null/sourceType/Microsoft_AAD_IAM'], ['Documentación del flujo de código de autorización', 'https://learn.microsoft.com/entra/identity-platform/v2-oauth2-auth-code-flow']],
+    ],
+
+    'apple' => [
+        'intro' => 'Sign in with Apple: la más técnica de las redes. Requiere el Apple Developer Program (99 USD/año), un Services ID, una clave privada <code>.p8</code> y una dirección HTTPS. El módulo genera él mismo el «client secret» (un JWT firmado con ES256) en cada inicio de sesión a partir de tu clave: no tienes que renovarlo cada 6 meses. Apple puede ocultar el correo del cliente (dirección de retransmisión @privaterelay.appleid.com).',
+        'console' => ['Apple Developer', 'https://developer.apple.com/account/resources/identifiers/list/serviceId'],
+        'steps' => [
+            ['title' => 'Únete al Apple Developer Program', 'path' => 'developer.apple.com/programs > Enroll',
+                'body' => 'La membresía es de pago (99 USD/año) y puede tardar de 1 a 2 días para una empresa (número D-U-N-S).'],
+            ['title' => 'Crea un App ID con «Sign in with Apple»', 'path' => 'Certificates, Identifiers & Profiles > Identifiers > + > App IDs > App',
+                'body' => 'Descripción y Bundle ID (p. ej. <code>com.tutienda.web</code>). En Capabilities, marca <strong>Sign in with Apple</strong> y luego Continue > Register. Este App ID sirve como «Primary App ID».'],
+            ['title' => 'Crea un Services ID (= Client ID)', 'path' => 'Identifiers > + > Services IDs',
+                'body' => 'Descripción e Identifier (p. ej. <code>com.tutienda.signin</code>): este <strong>Identifier es el Client ID</strong>. Marca <strong>Sign in with Apple</strong> y haz clic en <strong>Configure</strong>.',
+                'fields' => [['Primary App ID', 'el App ID creado en el paso 2'], ['Domains and Subdomains', '{domain} (sin https://)'], ['Return URLs', '{callback}']]],
+            ['title' => 'Crea una clave privada', 'path' => 'Keys > + > Key Name > Sign in with Apple > Configure',
+                'body' => 'Elige el Primary App ID, confirma y <strong>descarga el archivo <code>AuthKey_XXXXXXXXXX.p8</code></strong>: Apple solo lo ofrece una vez, guárdalo en un lugar seguro. Anota el <strong>Key ID</strong> (10 caracteres).'],
+            ['title' => 'Localiza el Team ID', 'path' => 'developer.apple.com/account > Membership details > Team ID',
+                'body' => 'Identificador de 10 caracteres.'],
+            ['title' => 'Rellena el módulo', 'path' => 'Este módulo > Apple',
+                'body' => 'Services ID, Team ID, Key ID y luego pega el <strong>contenido completo</strong> del archivo .p8 (desde <code>-----BEGIN PRIVATE KEY-----</code>) en el campo «Clave privada». Se cifra en la base de datos y nunca se reenvía al navegador. Activa Apple y guarda.'],
+            ['title' => 'Pasar a producción y correos de retransmisión', 'path' => 'Certificates, Identifiers & Profiles > More > Configure Sign in with Apple for Email Communication',
+                'body' => 'Apple no tiene modo «prueba»: todo funciona en cuanto se configura. Si un cliente elige «Hide My Email», tus correos transaccionales pasan por una retransmisión de Apple: registra allí tu dominio de envío y tus direcciones de remitente (SPF y DKIM válidos), o no se entregarán. Apple también puede pedirte que verifiques el dominio colocando un archivo en <code>/.well-known/</code>.'],
+        ],
+        'scopes' => 'Ámbitos solicitados: <code>{scopes}</code>. El módulo recibe: identificador de Apple (sub), correo electrónico (real o de retransmisión), estado de verificación y el nombre solo en la primera autorización.',
+        'errors' => [
+            ['invalid_client', 'El Services ID, el Team ID, el Key ID o la clave .p8 no coinciden, o la clave no está asociada al Primary App ID correcto. Vuelve a crear la clave si es necesario.'],
+            ['invalid_request: Invalid web redirect url / redirect_uri mismatch', 'Las «Return URLs» del Services ID difieren de {callback}, o el dominio no está en «Domains and Subdomains».'],
+            ['Al volver al sitio aparece «sesión caducada» tras Apple', 'Apple responde con un POST desde otro dominio: el sitio debe estar en HTTPS (cookie SameSite=None; Secure). Comprueba el certificado y que la cookie de vinculación no esté bloqueada.'],
+            ['El nombre y los apellidos están vacíos', 'Apple solo envía el nombre en la primera autorización. El cliente puede revocar el acceso en appleid.apple.com > Sign-In and Security > Sign in with Apple y volver a intentarlo.'],
+            ['Los correos no se entregan a @privaterelay.appleid.com', 'Registra tu dominio de envío en «Configure Sign in with Apple for Email Communication» (paso 7).'],
+        ],
+        'links' => [['Apple Developer Services IDs', 'https://developer.apple.com/account/resources/identifiers/list/serviceId'], ['Documentación de Sign in with Apple (web)', 'https://developer.apple.com/documentation/signinwithapple/configuring-your-webpage-for-sign-in-with-apple']],
+    ],
+
+    'github' => [
+        'intro' => 'GitHub (OAuth App). Ideal para un público de desarrolladores. El módulo solo utiliza los correos marcados como «verified» por GitHub. Calcula 5 minutos. Gratis.',
+        'console' => ['Configuración de desarrollador de GitHub', 'https://github.com/settings/developers'],
+        'steps' => [
+            ['title' => 'Abre la configuración de desarrollador', 'path' => 'github.com > tu avatar > Settings > Developer settings > OAuth Apps > New OAuth App',
+                'body' => 'Para una app propiedad de una organización: Organization > Settings > Developer settings > OAuth Apps.'],
+            ['title' => 'Rellena el formulario', 'path' => 'Register a new OAuth application',
+                'body' => 'GitHub admite <strong>una sola</strong> URL de retorno por OAuth App: crea una app por dominio de tienda.',
+                'fields' => [['Application name', 'el nombre de tu tienda'], ['Homepage URL', '{origin}'], ['Authorization callback URL', '{callback}'], ['Enable Device Flow', 'déjalo sin marcar']]],
+            ['title' => 'Obtén el Client ID y genera el secreto', 'path' => 'Tras «Register application» > Client ID, luego «Generate a new client secret»',
+                'body' => 'Copia el <strong>Client ID</strong> y haz clic en <strong>Generate a new client secret</strong>: solo se muestra una vez, cópialo en este módulo de inmediato.'],
+            ['title' => 'Ámbitos', 'path' => 'Este módulo > GitHub > Ámbitos',
+                'body' => 'Predeterminado <code>read:user user:email</code>: <code>user:email</code> permite leer los correos de la cuenta, incluido el principal verificado.'],
+            ['title' => 'Pasar a producción', 'path' => 'Application > Advanced / logotipo',
+                'body' => 'Las OAuth Apps no tienen revisión ni modo de prueba: son utilizables de inmediato por todas las cuentas de GitHub. Añade un logotipo (Upload new logo). Si la organización de un cliente restringe el acceso a aplicaciones de terceros, verá «Request»: el administrador de su organización tendrá que aprobarlo.'],
+        ],
+        'scopes' => 'Ámbitos solicitados: <code>{scopes}</code>. El módulo recibe: identificador de GitHub (id), nombre y correo principal verificado.',
+        'errors' => [
+            ['redirect_uri_mismatch', 'La URL de retorno de la OAuth App difiere de {callback} (solo se admite una URL por app y su ruta debe empezar por la registrada).'],
+            ['incorrect_client_credentials', 'Client ID o secreto incorrectos: vuelve a generar un secreto.'],
+            ['bad_verification_code', 'El código ya se ha usado o ha caducado (10 minutos): vuelve a empezar el inicio de sesión.'],
+            ['No se recibe ningún correo electrónico', 'La cuenta no tiene dirección verificada (o se ha eliminado el ámbito user:email): el cliente introduce su correo y lo confirma mediante un enlace.'],
+        ],
+        'links' => [['GitHub OAuth Apps', 'https://github.com/settings/developers'], ['Documentación de OAuth de GitHub', 'https://docs.github.com/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps']],
+    ],
+
+    '_common' => [
+        'title' => 'Problemas comunes (todas las redes)',
+        'errors' => [
+            ['No aparece ningún botón', 'Una red solo es visible si está <strong>activada Y completa</strong> (todos los campos obligatorios rellenos) y la ubicación está marcada en «Dónde mostrar los botones». Las redes incompletas permanecen invisibles para tus clientes.'],
+            ['«Sesión caducada» al volver de la red', 'La cookie de vinculación se ha bloqueado (navegador en modo privado estricto, dominio distinto entre www y sin www) o la petición ha tardado más de 10 minutos. Vuelve a intentarlo; usa siempre la misma dirección (la URL de retorno de arriba es la de la tienda).'],
+            ['La red rechaza una URL «http://»', 'Pasa la tienda a HTTPS (Parámetros de la tienda > Tráfico y SEO > Activar SSL en todas las páginas). La URL de retorno se muestra en https.'],
+            ['Tienda multilingüe o varios dominios', 'La URL de retorno es la misma para todos los idiomas de un dominio (usa el idioma predeterminado). Con varios dominios/tiendas, registra la URL de cada tienda en la red (se muestra en cada tienda).'],
+        ],
+    ],
+];

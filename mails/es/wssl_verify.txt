@@ -1,0 +1,6 @@
+Hola,
+
+Confirma tu dirección de correo electrónico en {shop_name} para terminar de iniciar sesión con tu cuenta social:
+{link}
+
+Este enlace es válido durante una hora y solo funciona en el navegador donde lo iniciaste. Si no lo has solicitado, ignora este mensaje: no ocurrirá nada.
