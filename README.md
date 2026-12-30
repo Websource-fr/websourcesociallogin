@@ -29,6 +29,7 @@ Ou depuis GitHub : `git clone https://github.com/Websource-fr/websourcesociallog
 ## Documentation
 
 - Guide utilisateur complet (réseaux, boutons, thème, RGPD, FAQ, développeurs) : [docs/fr/guide-utilisateur.md](docs/fr/guide-utilisateur.md) ([HTML](docs/fr/guide-utilisateur.html), [PDF](docs/websourcesociallogin-guide-fr.pdf)).
+- Guía de usuario (español) : [docs/es/guia-usuario.md](docs/es/guia-usuario.md) ([HTML](docs/es/guia-usuario.html)).
 - Guides par réseau : section 5 du guide ; l'écran de configuration les affiche aussi avec votre URL de rappel.
 - Compatibilité thème (snippets Smarty prêts à coller) : section 7.
 - Ajouter un réseau (`ProviderInterface`) : section 11.
@@ -72,6 +73,7 @@ Or from GitHub: `git clone https://github.com/Websource-fr/websourcesociallogin.
 ### Documentation
 
 - Full user guide (networks, buttons, theme, GDPR, FAQ, developers): [docs/en/user-guide.md](docs/en/user-guide.md) ([HTML](docs/en/user-guide.html), [PDF](docs/websourcesociallogin-guide-en.pdf)).
+- Spanish user guide (Guía de usuario): [docs/es/guia-usuario.md](docs/es/guia-usuario.md) ([HTML](docs/es/guia-usuario.html)).
 - Per-network guides: section 5; the settings screen also shows them with your callback URL.
 - Theme compatibility (ready-to-paste Smarty snippets): section 7.
 - Adding a network (`ProviderInterface`): section 11.

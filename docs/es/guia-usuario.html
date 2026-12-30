@@ -1,0 +1,747 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Websource Social Login: guía de usuario</title><style>body{font-family:'Helvetica Neue',Arial,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#1f2937;line-height:1.55;font-size:15px}
+h1{color:#0f172a;border-bottom:3px solid #0ea5c6;padding-bottom:.3rem}h2{margin-top:2.2rem;border-bottom:1px solid #e5e7eb;padding-bottom:.2rem}h3{margin-top:1.8rem;color:#0e7490}h4{margin:1.1rem 0 .3rem}
+table{border-collapse:collapse;width:100%;margin:1rem 0;page-break-inside:avoid}td,th{border:1px solid #d1d5db;padding:.4rem .6rem;vertical-align:top;text-align:left}th{background:#f3f4f6}
+code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:.9em;word-break:break-all}pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:6px;overflow:auto;white-space:pre-wrap}pre code{background:none;color:inherit}
+img{max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:6px}a{color:#0e7490}h4,h3,h2{page-break-after:avoid}</style></head><body><h1 id="websource-social-login-guia-de-usuario">Websource Social Login: guía de usuario</h1>
+<p>Versión 1.0.0: módulo PrestaShop gratuito, licencia AFL-3.0, por <a href="https://websource.fr">Websource</a>.</p>
+<h2 id="1-descripcion-general">1. Descripción general</h2>
+<p><strong>Websource Social Login</strong> permite a tus clientes iniciar sesión y crear su cuenta con un solo clic usando <strong>Google, Facebook, X (Twitter), LinkedIn, Microsoft, Apple y GitHub</strong>.</p>
+<ul>
+<li>Inicio de sesión <strong>y registro automático</strong>: la cuenta de cliente se crea a partir del perfil de la red (ID, nombre, apellidos, correo electrónico).</li>
+<li>Sin librería externa: cURL y PHP nativo (OAuth 2.0 / OpenID Connect, PKCE, validación del id_token).</li>
+<li><strong>Protección contra el robo de cuenta</strong>: las cuentas nunca se fusionan automáticamente; un correo que la red no ha verificado se confirma mediante un enlace.</li>
+<li>Una tarjeta de configuración por red con una <strong>guía paso a paso</strong> integrada (inglés y francés), la URL de retorno para copiar y una prueba de configuración.</li>
+<li>Botones personalizables (3 estilos, cuadrícula de iconos, colores, formas) que se muestran donde quieras: inicio de sesión, registro, pago, cabecera, lista de deseos.</li>
+<li>RGPD: datos mínimos, exportados y borrados junto con la cuenta del cliente.</li>
+</ul>
+<p><img alt="Pantalla de configuración: redes y URL de retorno" src="../img/bo-en-overview.png" /></p>
+<h3 id="como-funciona-un-inicio-de-sesion">Cómo funciona un inicio de sesión</h3>
+<ol>
+<li>El cliente hace clic en «Continuar con Google» (u otra red).</li>
+<li>Al regresar de la red:<ul>
+<li>cuenta social ya vinculada: el cliente <strong>inicia sesión</strong>;</li>
+<li>correo <strong>verificado</strong> y cliente existente: el cliente <strong>introduce su contraseña</strong> para vincular ambas cuentas (nunca se fusionan automáticamente);</li>
+<li>correo verificado y desconocido: <strong>se crea el cliente</strong> (contraseña aleatoria robusta, grupo predeterminado, newsletter y ofertas de socios desmarcadas) y se inicia sesión;</li>
+<li>correo <strong>sin verificar</strong> (p. ej. Microsoft) o <strong>ausente</strong> (p. ej. X): el cliente introduce un correo y recibe un <strong>enlace de confirmación</strong> (válido 1 hora, para abrir en el mismo navegador).</li>
+</ul>
+</li>
+<li>En «Mi cuenta &gt; Conexiones sociales» el cliente vincula o desvincula una red.</li>
+</ol>
+<h2 id="2-requisitos">2. Requisitos</h2>
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Requisito</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PrestaShop</td>
+<td>8.x (compatible desde 1.7.7)</td>
+</tr>
+<tr>
+<td>PHP</td>
+<td>7.3 o superior (extensiones <code>curl</code>, <code>json</code>, <code>openssl</code>)</td>
+</tr>
+<tr>
+<td>HTTPS</td>
+<td><strong>obligatorio</strong>: las redes rechazan una URL de retorno <code>http://</code> (Parámetros de la tienda &gt; Tráfico y SEO &gt; Activar SSL en todas las páginas)</td>
+</tr>
+<tr>
+<td>Cuentas de desarrollador</td>
+<td>una cuenta gratuita en cada red que actives</td>
+</tr>
+<tr>
+<td>Cortafuegos</td>
+<td>tu servidor debe poder alcanzar las redes por HTTPS saliente (cURL)</td>
+</tr>
+</tbody>
+</table>
+<p>No tienes que activar las siete redes: activa las que usen tus clientes.</p>
+<h2 id="3-instalacion">3. Instalación</h2>
+<h3 id="desde-el-zip-recomendado">Desde el zip (recomendado)</h3>
+<ol>
+<li>Descarga <code>websourcesociallogin-1.0.0.zip</code> (página del módulo en <a href="https://websource.fr">websource.fr</a> o «Releases» del repositorio). Para comprobarlo, compara con el SHA-256 publicado: <code>sha256sum websourcesociallogin-1.0.0.zip</code>.</li>
+<li>Panel de administración &gt; <strong>Módulos &gt; Gestor de módulos &gt; Subir un módulo</strong>, elige el zip.</li>
+<li>Haz clic en <strong>Configurar</strong> cuando termine la instalación.</li>
+</ol>
+<h3 id="desde-github">Desde GitHub</h3>
+<pre><code class="language-bash">cd modules/
+git clone https://github.com/Websource-fr/websourcesociallogin.git
+cd ..
+php bin/console prestashop:module install websourcesociallogin
+</code></pre>
+<p>El repositorio también contiene <code>docs/</code> y <code>tests/</code> (no necesarios en producción). La carpeta <code>vendor/</code> viene incluida: no hace falta ningún comando de Composer.</p>
+<h3 id="actualizacion">Actualización</h3>
+<p>Sustituye la carpeta del módulo (o sube el nuevo zip): PrestaShop ejecuta los scripts de actualización. Tus ajustes se conservan.</p>
+<h2 id="4-configuracion-general">4. Configuración general</h2>
+<p>Panel de administración &gt; Módulos &gt; Websource Social Login &gt; <strong>Configurar</strong>. La pantalla tiene cuatro partes: <strong>Redes</strong>, <strong>Aspecto y ubicaciones</strong>, <strong>Textos y RGPD</strong>, <strong>Ayuda</strong>. Los ajustes son <strong>por tienda</strong> (multitienda: elige el contexto de tienda).</p>
+<p>Por cada red (ver la sección 5):</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Función</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Activar</td>
+<td>interruptor de la red</td>
+</tr>
+<tr>
+<td>Client ID / Client Secret</td>
+<td>los facilita la red; el secreto se <strong>cifra</strong> en la base de datos y nunca se reenvía a la página («•••• guardado»); si se deja vacío, se conserva</td>
+</tr>
+<tr>
+<td>Ámbitos solicitados</td>
+<td>permisos solicitados; el valor predeterminado vale para casi todos los casos</td>
+</tr>
+<tr>
+<td>Posición</td>
+<td>orden de visualización (1 = primero)</td>
+</tr>
+<tr>
+<td>URL de retorno</td>
+<td>dirección exacta que pegar en la red, con botón <strong>Copiar</strong></td>
+</tr>
+<tr>
+<td>Probar la configuración</td>
+<td>comprueba los campos rellenados, la URL de retorno https, los ámbitos y la activación</td>
+</tr>
+<tr>
+<td>Estado</td>
+<td><em>Activa</em>, <em>Configurada</em>, <em>Incompleta</em>, <em>Sin configurar</em></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Una red solo se muestra en la tienda cuando está activada Y completa.</strong></p>
+<p><img alt="Tarjeta de red y guía paso a paso de Google" src="../img/bo-en-google-guide.png" /></p>
+<h2 id="5-guias-por-red">5. Guías por red</h2>
+<p>Principio común: (1) crea una aplicación en la red, (2) registra allí la <strong>URL de retorno</strong> que muestra el módulo (es específica de tu tienda; en los ejemplos siguientes: <code>https://your-shop.example/en/module/websourcesociallogin/callback</code>), (3) copia el ID y el secreto en el módulo, (4) activa, guarda, prueba, (5) <strong>publica la aplicación</strong> en la red: mientras esté en modo de prueba o desarrollo, solo podrán iniciar sesión tus cuentas de prueba.</p>
+<p>Estas guías son las de la pantalla de configuración (pestaña Redes, «Guía paso a paso»), que muestran tu propia URL de retorno con un botón Copiar. Las interfaces de las redes cambian: si algo no coincide, guíate por los títulos de los pasos y por los enlaces oficiales.</p>
+<h3 id="1-google">1. Google</h3>
+<p>Google usa OpenID Connect: el módulo valida la firma del id_token y solo acepta el correo si Google lo ha verificado. Calcula unos 10 minutos. Sin coste.</p>
+<ul>
+<li><strong>Consola</strong> : <a href="https://console.cloud.google.com/apis/credentials">Google Cloud Console</a></li>
+<li><strong>URL de retorno a registrar</strong> : <code>https://your-shop.example/en/module/websourcesociallogin/callback</code></li>
+</ul>
+<h4 id="paso-1-crea-o-selecciona-un-proyecto-de-google-cloud">Paso 1. Crea (o selecciona) un proyecto de Google Cloud</h4>
+<p><em>Dónde : console.cloud.google.com &gt; selector de proyectos (barra superior) &gt; Nuevo proyecto</em></p>
+<p>Inicia sesión con la cuenta de Google de tu empresa. Haz clic en el selector de proyectos y luego en <strong>Nuevo proyecto</strong>. Ponle el nombre de tu tienda y confirma.</p>
+<h4 id="paso-2-configura-la-pantalla-de-consentimiento-de-oauth">Paso 2. Configura la pantalla de consentimiento de OAuth</h4>
+<p><em>Dónde : Menú ☰ &gt; APIs y servicios &gt; Pantalla de consentimiento de OAuth (o «Google Auth Platform &gt; Branding»)</em></p>
+<p>Es la ventana que ven tus clientes al iniciar sesión. Elige el tipo de usuario <strong>Externo</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Campos a rellenar</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nombre de la aplicación</td>
+<td>el nombre de tu tienda</td>
+</tr>
+<tr>
+<td>Correo de asistencia al usuario</td>
+<td>una dirección que leas de verdad</td>
+</tr>
+<tr>
+<td>Dominios autorizados</td>
+<td>your-shop.example</td>
+</tr>
+<tr>
+<td>Enlace a la política de privacidad</td>
+<td>https://your-shop.example/ (tu página de «política de privacidad»)</td>
+</tr>
+<tr>
+<td>Datos de contacto del desarrollador</td>
+<td>tu correo electrónico</td>
+</tr>
+</tbody>
+</table>
+<h4 id="paso-3-declara-los-permisos-ambitos">Paso 3. Declara los permisos (ámbitos)</h4>
+<p><em>Dónde : Pantalla de consentimiento &gt; Acceso a datos (Ámbitos) &gt; Añadir o eliminar ámbitos</em></p>
+<p>Añade solo los tres ámbitos «no sensibles»: <code>openid</code>, <code>.../auth/userinfo.email</code> y <code>.../auth/userinfo.profile</code>. No activan una revisión exhaustiva por parte de Google.</p>
+<h4 id="paso-4-crea-el-id-de-cliente-de-oauth">Paso 4. Crea el ID de cliente de OAuth</h4>
+<p><em>Dónde : Menú ☰ &gt; APIs y servicios &gt; Credenciales &gt; + Crear credenciales &gt; ID de cliente de OAuth</em></p>
+<p>Tipo de aplicación: <strong>Aplicación web</strong>. En <strong>URIs de redireccionamiento autorizados</strong>, pega la dirección de abajo exactamente (https, sin espacios, sin «/» final de más).</p>
+<table>
+<thead>
+<tr>
+<th>Campos a rellenar</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tipo de aplicación</td>
+<td>Aplicación web</td>
+</tr>
+<tr>
+<td>Nombre</td>
+<td>Inicio de sesión de la tienda</td>
+</tr>
+<tr>
+<td>Orígenes de JavaScript autorizados</td>
+<td>déjalo vacío (no es necesario)</td>
+</tr>
+<tr>
+<td>URIs de redireccionamiento autorizados</td>
+<td><code>https://your-shop.example/en/module/websourcesociallogin/callback</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="paso-5-copia-el-id-de-cliente-y-el-secreto-de-cliente-en-el-modulo">Paso 5. Copia el ID de cliente y el secreto de cliente en el módulo</h4>
+<p><em>Dónde : cuadro «Cliente de OAuth creado» &gt; ID de cliente + Secreto de cliente</em></p>
+<p>Copia el <strong>ID de cliente</strong> (termina en <code>.apps.googleusercontent.com</code>) y el <strong>Secreto de cliente</strong>, pégalos en los campos de este módulo, activa Google y guarda. Después, el secreto ya no se muestra en claro.</p>
+<h4 id="paso-6-pasa-a-produccion">Paso 6. Pasa a producción</h4>
+<p><em>Dónde : Pantalla de consentimiento &gt; Estado de publicación &gt; Publicar aplicación</em></p>
+<p>Mientras la aplicación esté en <strong>Prueba</strong>, solo pueden iniciar sesión los «usuarios de prueba» que indiques (100 como máximo) y su autorización caduca a los 7 días. Haz clic en <strong>Publicar aplicación</strong> (estado «En producción»). Con solo los ámbitos no sensibles anteriores, no se exige verificación por parte de Google.</p>
+<p><strong>Permisos (ámbitos)</strong> : Ámbitos solicitados: `. El módulo recibe: identificador de Google (sub), correo electrónico, estado de verificación del correo, nombre y apellidos. Nada más.</p>
+<p><strong>Errores frecuentes</strong></p>
+<ul>
+<li><strong>Error 400: redirect_uri_mismatch</strong> : La URI de redireccionamiento introducida en Google no es estrictamente idéntica a <code>https://your-shop.example/en/module/websourcesociallogin/callback</code>. Comprueba el https, el nombre de dominio (con o sin www) y cualquier «/» final de más. Los cambios pueden tardar unos minutos en surtir efecto.</li>
+<li><strong>Error 403: access_denied / «App has not completed the Google verification process»</strong> : La aplicación sigue en modo Prueba y tu cuenta no está entre los usuarios de prueba: añádela o publica la aplicación (paso 6).</li>
+<li><strong>Error 401: invalid_client</strong> : El ID de cliente o el secreto de cliente son incorrectos o se han regenerado. Vuelve a pegarlos desde la página Credenciales.</li>
+<li><strong>«Google hasn't verified this app»</strong> : Es de esperar si solicitas ámbitos sensibles. Quédate con los tres ámbitos del paso 3.</li>
+<li><strong>Error 400: invalid_request («Google policies prohibit...»)</strong> : Una URI de redireccionamiento no es https, o el dominio no está declarado en la pantalla de consentimiento.</li>
+</ul>
+<p><strong>Enlaces oficiales</strong> : <a href="https://console.cloud.google.com/apis/credentials">Consola de credenciales de Google</a> · <a href="https://developers.google.com/identity/openid-connect/openid-connect">Documentación de Google OpenID Connect</a></p>
+<h3 id="2-facebook">2. Facebook</h3>
+<p>Facebook Login (Meta). Los permisos <code>public_profile</code> y <code>email</code> se conceden de forma predeterminada, sin revisión de la aplicación. Calcula unos 15 minutos. Gratis.</p>
+<ul>
+<li><strong>Consola</strong> : <a href="https://developers.facebook.com/apps/">Meta for Developers</a></li>
+<li><strong>URL de retorno a registrar</strong> : <code>https://your-shop.example/en/module/websourcesociallogin/callback</code></li>
+</ul>
+<h4 id="paso-1-crea-una-aplicacion-de-meta">Paso 1. Crea una aplicación de Meta</h4>
+<p><em>Dónde : developers.facebook.com &gt; Mis apps &gt; Crear app</em></p>
+<p>Inicia sesión con una cuenta de Facebook (que pasa a ser «cuenta de desarrollador»). Haz clic en <strong>Crear app</strong>, introduce el nombre de tu tienda y tu correo electrónico. Para el caso de uso, elige <strong>Autenticar y solicitar datos de usuarios con Facebook Login</strong>. Tipo de app: «Consumidor» u «Otro», según el asistente.</p>
+<h4 id="paso-2-rellena-la-informacion-basica">Paso 2. Rellena la información básica</h4>
+<p><em>Dónde : Configuración de la app &gt; Básica</em></p>
+<p>Rellena lo necesario para pasar a Live y luego copia el <strong>ID de la app</strong> y el <strong>Secreto de la app</strong> (botón «Mostrar», te pedirá tu contraseña de Facebook).</p>
+<table>
+<thead>
+<tr>
+<th>Campos a rellenar</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dominios de la app</td>
+<td>your-shop.example</td>
+</tr>
+<tr>
+<td>URL de la política de privacidad</td>
+<td>tu página de política de privacidad (obligatoria)</td>
+</tr>
+<tr>
+<td>URL de los términos del servicio</td>
+<td>tu página de términos y condiciones (recomendada)</td>
+</tr>
+<tr>
+<td>Icono de la app (1024 x 1024)</td>
+<td>tu logotipo</td>
+</tr>
+<tr>
+<td>Categoría</td>
+<td>Compras / Comercio</td>
+</tr>
+</tbody>
+</table>
+<h4 id="paso-3-configura-facebook-login">Paso 3. Configura Facebook Login</h4>
+<p><em>Dónde : Panel &gt; Casos de uso &gt; Facebook Login &gt; Personalizar &gt; Configuración (o Productos &gt; Facebook Login &gt; Configuración)</em></p>
+<p>Activa <strong>Client OAuth login</strong> y <strong>Web OAuth login</strong>, <strong>Enforce HTTPS</strong> y <strong>Strict Mode</strong> para las URIs de redireccionamiento, y pega la dirección de abajo.</p>
+<table>
+<thead>
+<tr>
+<th>Campos a rellenar</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>URIs de redireccionamiento de OAuth válidas</td>
+<td><code>https://your-shop.example/en/module/websourcesociallogin/callback</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="paso-4-comprueba-los-permisos">Paso 4. Comprueba los permisos</h4>
+<p><em>Dónde : Casos de uso &gt; Facebook Login &gt; Permisos y funciones</em></p>
+<p>Asegúrate de que <code>public_profile</code> y <code>email</code> están en «Acceso estándar» (lo están de forma predeterminada). Para estos dos no se necesita revisión de la aplicación.</p>
+<h4 id="paso-5-pega-el-id-y-el-secreto-en-el-modulo">Paso 5. Pega el ID y el secreto en el módulo</h4>
+<p><em>Dónde : Este módulo &gt; Facebook</em></p>
+<p>ID de la app = «Client ID», Secreto de la app = «Client Secret». Activa Facebook y guarda.</p>
+<h4 id="paso-6-pon-la-aplicacion-en-modo-live">Paso 6. Pon la aplicación en modo Live</h4>
+<p><em>Dónde : Franja superior del panel &gt; «Modo de la app»: Desarrollo → Live</em></p>
+<p>En modo <strong>Desarrollo</strong>, solo pueden iniciar sesión los administradores, desarrolladores y probadores de la app. Pasa a <strong>Live</strong> una vez rellenadas la política de privacidad y la categoría. La «verificación de empresa» solo es necesaria para acceso avanzado, no para public_profile + email.</p>
+<p><strong>Permisos (ámbitos)</strong> : Permisos solicitados: `. El módulo recibe: identificador de Facebook (id), nombre, apellidos y correo electrónico si existe. Facebook solo devuelve correos confirmados.</p>
+<p><strong>Errores frecuentes</strong></p>
+<ul>
+<li><strong>«URL Blocked: This redirect failed» / redirect_uri is not whitelisted</strong> : La URI introducida en «URIs de redireccionamiento de OAuth válidas» difiere de <code>https://your-shop.example/en/module/websourcesociallogin/callback</code>. Cópiala con el botón, activa Strict Mode y vuelve a intentarlo.</li>
+<li><strong>«Feature Unavailable» / «App not active»</strong> : La aplicación está en modo Desarrollo y tu cuenta no tiene ningún rol en ella. Añádela en Roles de la app o pasa a Live (paso 6).</li>
+<li><strong>«Can't load URL: The domain of this URL isn't included in the app's domains»</strong> : Añade your-shop.example en Configuración &gt; Básica &gt; Dominios de la app.</li>
+<li><strong>No se recibe ningún correo electrónico</strong> : El cliente no tiene un correo confirmado en Facebook o ha desmarcado el permiso. Entonces el módulo le pide que introduzca su correo, que confirma mediante un enlace.</li>
+<li><strong>Invalid client_secret / Error validating client secret</strong> : El secreto de la app se ha regenerado o se ha copiado mal: vuelve a pegarlo.</li>
+</ul>
+<p><strong>Enlaces oficiales</strong> : <a href="https://developers.facebook.com/apps/">Mis apps de Meta</a> · <a href="https://developers.facebook.com/docs/facebook-login/web">Documentación de Facebook Login</a></p>
+<h3 id="3-x-twitter">3. X (Twitter)</h3>
+<p>X (antes Twitter): OAuth 2.0 con PKCE, tipo de aplicación «cliente confidencial». El correo electrónico solo se facilita si tu aplicación tiene permiso para acceder a él (ámbito <code>users.email</code>); de lo contrario, el módulo se lo pedirá al cliente. Los planes y cuotas de la API de X cambian con el tiempo: consúltalos en el portal.</p>
+<ul>
+<li><strong>Consola</strong> : <a href="https://developer.x.com/en/portal/dashboard">Portal para desarrolladores de X</a></li>
+<li><strong>URL de retorno a registrar</strong> : <code>https://your-shop.example/en/module/websourcesociallogin/callback</code></li>
+</ul>
+<h4 id="paso-1-abre-una-cuenta-de-desarrollador-de-x">Paso 1. Abre una cuenta de desarrollador de X</h4>
+<p><em>Dónde : developer.x.com &gt; Portal para desarrolladores</em></p>
+<p>Inicia sesión con la cuenta de X de tu empresa y acepta el acuerdo de desarrollador (describe el uso: «iniciar sesión de los clientes de mi tienda con su cuenta de X»).</p>
+<h4 id="paso-2-crea-un-proyecto-y-una-app">Paso 2. Crea un Proyecto y una App</h4>
+<p><em>Dónde : Portal para desarrolladores &gt; Proyectos y apps &gt; + Añadir proyecto (luego Añadir app)</em></p>
+<p>La app debe estar asociada a un <strong>Proyecto</strong> (de lo contrario la API responde «client-not-enrolled»).</p>
+<h4 id="paso-3-activa-la-autenticacion-de-usuarios-oauth-20">Paso 3. Activa la autenticación de usuarios (OAuth 2.0)</h4>
+<p><em>Dónde : Tu app &gt; Configuración &gt; Configuración de autenticación de usuario &gt; Configurar</em></p>
+<p>Aquí es donde se configura el inicio de sesión.</p>
+<table>
+<thead>
+<tr>
+<th>Campos a rellenar</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Permisos de la app</td>
+<td>Lectura (solo lectura es suficiente)</td>
+</tr>
+<tr>
+<td>Solicitar correo electrónico a los usuarios</td>
+<td>marca si está disponible (requiere las dos URL siguientes)</td>
+</tr>
+<tr>
+<td>Tipo de app</td>
+<td>Web App, Automated App or Bot (= Cliente confidencial)</td>
+</tr>
+<tr>
+<td>Callback URI / URL de redireccionamiento</td>
+<td><code>https://your-shop.example/en/module/websourcesociallogin/callback</code></td>
+</tr>
+<tr>
+<td>URL del sitio web</td>
+<td>https://your-shop.example</td>
+</tr>
+<tr>
+<td>Términos de servicio / Política de privacidad</td>
+<td>URL de tus términos y condiciones y de tu política de privacidad</td>
+</tr>
+</tbody>
+</table>
+<h4 id="paso-4-obten-el-client-id-y-el-client-secret">Paso 4. Obtén el Client ID y el Client Secret</h4>
+<p><em>Dónde : Tu app &gt; Claves y tokens &gt; Client ID y Client Secret de OAuth 2.0</em></p>
+<p>Haz clic en <strong>Generate</strong> (o Regenerate). El <strong>Client Secret solo se muestra una vez</strong>: cópialo de inmediato. No uses «API Key / API Secret» ni el «Bearer Token»: son otros mecanismos (OAuth 1.0a).</p>
+<h4 id="paso-5-elige-los-ambitos">Paso 5. Elige los ámbitos</h4>
+<p><em>Dónde : Este módulo &gt; X &gt; Ámbitos</em></p>
+<p>Predeterminado: <code>users.read tweet.read users.email</code>. Si X responde «invalid_scope», elimina <code>users.email</code>: el inicio de sesión funcionará y el módulo pedirá el correo al cliente.</p>
+<h4 id="paso-6-pega-las-credenciales-en-el-modulo">Paso 6. Pega las credenciales en el módulo</h4>
+<p><em>Dónde : Este módulo &gt; X</em></p>
+<p>Client ID, Client Secret, activa X y guarda.</p>
+<h4 id="paso-7-pasar-a-produccion">Paso 7. Pasar a producción</h4>
+<p><em>Dónde : Portal para desarrolladores &gt; tu app &gt; Configuración</em></p>
+<p>X no tiene modo «desarrollo / producción»: la app es utilizable en cuanto se crea. Eso sí, comprueba el nivel de acceso (Free, Basic...) y sus cuotas de peticiones: una tienda con mucho tráfico puede superar los límites de un plan gratuito.</p>
+<p><strong>Permisos (ámbitos)</strong> : Ámbitos solicitados: `. El módulo recibe: identificador de X (id), nombre visible y, si está permitido, el correo confirmado (confirmed_email).</p>
+<p><strong>Errores frecuentes</strong></p>
+<ul>
+<li><strong>«Something went wrong. You weren't able to give access to the App»</strong> : La URL de retorno registrada en X difiere de <code>https://your-shop.example/en/module/websourcesociallogin/callback</code> (https, dominio, «/» final). Corrígela en Configuración de autenticación de usuario.</li>
+<li><strong>invalid_scope</strong> : El ámbito <code>users.email</code> no está permitido para tu app: elimínalo de los ámbitos del módulo.</li>
+<li><strong>client-not-enrolled / 403</strong> : La app no está en un Proyecto, o tu nivel de acceso no incluye el endpoint /2/users/me.</li>
+<li><strong>429 Too Many Requests</strong> : Cuota del plan de X superada: espera o cambia de plan.</li>
+<li><strong>No se recibe ningún correo electrónico</strong> : Es de esperar si el correo no está permitido o no está confirmado en X: el cliente introduce su correo y lo confirma mediante un enlace.</li>
+</ul>
+<p><strong>Enlaces oficiales</strong> : <a href="https://developer.x.com/en/portal/dashboard">Portal para desarrolladores de X</a> · <a href="https://docs.x.com/resources/fundamentals/authentication/oauth-2-0/authorization-code">Documentación de OAuth 2.0 (X)</a></p>
+<h3 id="4-linkedin">4. LinkedIn</h3>
+<p>LinkedIn mediante el producto «Sign In with LinkedIn using OpenID Connect» (OpenID Connect estándar). Para crear la app se requiere una página de empresa de LinkedIn. Calcula unos 10 minutos. Gratis.</p>
+<ul>
+<li><strong>Consola</strong> : <a href="https://www.linkedin.com/developers/apps">Portal para desarrolladores de LinkedIn</a></li>
+<li><strong>URL de retorno a registrar</strong> : <code>https://your-shop.example/en/module/websourcesociallogin/callback</code></li>
+</ul>
+<h4 id="paso-1-crea-la-app">Paso 1. Crea la app</h4>
+<p><em>Dónde : linkedin.com/developers/apps &gt; Create app</em></p>
+<p>Rellena los campos; la página de LinkedIn debe pertenecer a tu empresa (debes ser administrador de ella).</p>
+<table>
+<thead>
+<tr>
+<th>Campos a rellenar</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nombre de la app</td>
+<td>el nombre de tu tienda</td>
+</tr>
+<tr>
+<td>Página de LinkedIn</td>
+<td>la página de LinkedIn de tu empresa</td>
+</tr>
+<tr>
+<td>URL de la política de privacidad</td>
+<td>tu política de privacidad</td>
+</tr>
+<tr>
+<td>Logotipo de la app</td>
+<td>tu logotipo (mínimo 100×100 px)</td>
+</tr>
+</tbody>
+</table>
+<h4 id="paso-2-anade-el-producto-sign-in-with-linkedin-using-openid-connect">Paso 2. Añade el producto «Sign In with LinkedIn using OpenID Connect»</h4>
+<p><em>Dónde : Tu app &gt; pestaña Productos</em></p>
+<p>Haz clic en <strong>Request access</strong> junto a «Sign In with LinkedIn using OpenID Connect» (el acceso se concede de inmediato). Sin este producto, LinkedIn responde «unauthorized_scope_error».</p>
+<h4 id="paso-3-declara-la-url-de-redireccionamiento">Paso 3. Declara la URL de redireccionamiento</h4>
+<p><em>Dónde : Tu app &gt; pestaña Auth &gt; Configuración de OAuth 2.0 &gt; Authorized redirect URLs for your app</em></p>
+<p>Haz clic en el lápiz, <strong>Add redirect URL</strong>, pega la dirección de abajo y pulsa Update.</p>
+<table>
+<thead>
+<tr>
+<th>Campos a rellenar</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Authorized redirect URLs</td>
+<td><code>https://your-shop.example/en/module/websourcesociallogin/callback</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="paso-4-copia-el-client-id-y-el-client-secret">Paso 4. Copia el Client ID y el Client Secret</h4>
+<p><em>Dónde : Tu app &gt; pestaña Auth &gt; Application credentials</em></p>
+<p>Copia el <strong>Client ID</strong> y el <strong>Primary Client Secret</strong>, pégalos en este módulo, activa LinkedIn y guarda.</p>
+<h4 id="paso-5-verifica-la-app">Paso 5. Verifica la app</h4>
+<p><em>Dónde : Tu app &gt; pestaña Settings &gt; Verify</em></p>
+<p>Haz clic en <strong>Verify</strong>: LinkedIn genera un enlace que debe aprobar el administrador de la página. Una app sin verificar puede mostrar un aviso a los clientes. No hay un modo «live» aparte: la app funciona en cuanto se añade el producto.</p>
+<p><strong>Permisos (ámbitos)</strong> : Ámbitos solicitados: ` (openid, profile, email). El módulo recibe: identificador de LinkedIn (sub), nombre, apellidos, correo electrónico y su estado de verificación.</p>
+<p><strong>Errores frecuentes</strong></p>
+<ul>
+<li><strong>redirect_uri doesn't match / Bummer, something went wrong</strong> : La URL registrada en la pestaña Auth difiere de <code>https://your-shop.example/en/module/websourcesociallogin/callback</code>. Debe ser idéntica carácter a carácter.</li>
+<li><strong>unauthorized_scope_error / scope not authorized</strong> : No se ha añadido el producto «Sign In with LinkedIn using OpenID Connect» (pestaña Productos): añádelo.</li>
+<li><strong>invalid_client_id / invalid_client_secret</strong> : Vuelve a copiar el Client ID y el Primary Client Secret desde la pestaña Auth (no el identificador de la página).</li>
+<li><strong>No hay correo electrónico (o sin verificar)</strong> : El miembro no tiene un correo confirmado: el módulo pide su correo y lo confirma mediante un enlace.</li>
+</ul>
+<p><strong>Enlaces oficiales</strong> : <a href="https://www.linkedin.com/developers/apps">Mis apps de LinkedIn</a> · <a href="https://learn.microsoft.com/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2">Documentación de Sign In with LinkedIn (OpenID Connect)</a></p>
+<h3 id="5-microsoft">5. Microsoft</h3>
+<p>Microsoft Entra ID (cuentas profesionales o educativas, y cuentas personales de Outlook, Hotmail y Xbox). Importante: Microsoft no garantiza que el correo de una cuenta profesional pertenezca a su titular; por eso el módulo solo lo trata como verificado si Microsoft lo certifica (claim <code>xms_edov</code>) y, en caso contrario, pide una confirmación del correo.</p>
+<ul>
+<li><strong>Consola</strong> : <a href="https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade/quickStartType~/null/sourceType/Microsoft_AAD_IAM">Centro de administración de Microsoft Entra</a></li>
+<li><strong>URL de retorno a registrar</strong> : <code>https://your-shop.example/en/module/websourcesociallogin/callback</code></li>
+</ul>
+<h4 id="paso-1-registra-una-aplicacion">Paso 1. Registra una aplicación</h4>
+<p><em>Dónde : entra.microsoft.com &gt; Identidad &gt; Aplicaciones &gt; Registros de aplicaciones &gt; + Nuevo registro</em></p>
+<p>Necesitas una cuenta de Azure/Entra (una cuenta de Microsoft gratuita basta para crear el inquilino).</p>
+<table>
+<thead>
+<tr>
+<th>Campos a rellenar</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nombre</td>
+<td>el nombre de tu tienda</td>
+</tr>
+<tr>
+<td>Tipos de cuenta admitidos</td>
+<td>Cuentas en cualquier directorio organizativo (cualquier inquilino de Microsoft Entra ID - Multinquilino) y cuentas personales de Microsoft (p. ej. Skype, Xbox)</td>
+</tr>
+<tr>
+<td>URI de redireccionamiento - plataforma</td>
+<td>Web</td>
+</tr>
+<tr>
+<td>URI de redireccionamiento</td>
+<td><code>https://your-shop.example/en/module/websourcesociallogin/callback</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="paso-2-anota-el-id-de-aplicacion-cliente">Paso 2. Anota el ID de aplicación (cliente)</h4>
+<p><em>Dónde : Tu registro &gt; Información general</em></p>
+<p>Copia el <strong>ID de aplicación (cliente)</strong>: es el Client ID. El campo «Tenant» del módulo se queda en <code>common</code> (cuentas profesionales y personales). Usa <code>consumers</code> para solo cuentas personales, <code>organizations</code> para solo cuentas profesionales, o el ID de directorio (inquilino) para un único directorio.</p>
+<h4 id="paso-3-crea-un-secreto-de-cliente">Paso 3. Crea un secreto de cliente</h4>
+<p><em>Dónde : Certificados y secretos &gt; Secretos de cliente &gt; + Nuevo secreto de cliente</em></p>
+<p>Elige una duración (24 meses como máximo) y copia de inmediato la columna <strong>Valor</strong> (no el «Secret ID»). No se volverá a mostrar. <strong>Anota la fecha de caducidad</strong>: cuando caduque, el inicio de sesión dejará de funcionar hasta que crees un nuevo secreto.</p>
+<h4 id="paso-4-comprueba-los-permisos_1">Paso 4. Comprueba los permisos</h4>
+<p><em>Dónde : Permisos de API</em></p>
+<p>Microsoft Graph, permisos delegados: <code>openid</code>, <code>profile</code>, <code>email</code> (y User.Read de forma predeterminada). Estos permisos no requieren consentimiento de administrador.</p>
+<h4 id="paso-5-anade-claims-opcionales-recomendado">Paso 5. Añade claims opcionales (recomendado)</h4>
+<p><em>Dónde : Configuración de tokens &gt; + Agregar claim opcional &gt; ID</em></p>
+<p>Añade <code>email</code>, <code>given_name</code>, <code>family_name</code> y, si se ofrece, <code>xms_edov</code> (dominio de correo verificado). Acepta activar el permiso «email» de Graph si Entra lo propone.</p>
+<h4 id="paso-6-personalizacion-y-paso-a-produccion">Paso 6. Personalización y paso a producción</h4>
+<p><em>Dónde : Personalización y propiedades</em></p>
+<p>Rellena el logotipo, las URL de los términos del servicio y de la declaración de privacidad y, si es posible, la <strong>verificación del publicador</strong> (elimina la etiqueta «sin verificar» en la pantalla de consentimiento). No hay un modo «prueba» que abandonar: la app es utilizable en cuanto se registra. En algunas organizaciones, un administrador debe aprobar la app para sus usuarios.</p>
+<p><strong>Permisos (ámbitos)</strong> : Ámbitos solicitados: `. El módulo recibe: identificador (inquilino + objeto), nombre y correo electrónico (preferiblemente el claim email).</p>
+<p><strong>Errores frecuentes</strong></p>
+<ul>
+<li><strong>AADSTS50011: The reply URL does not match</strong> : La URI de redireccionamiento del registro (plataforma «Web») difiere de <code>https://your-shop.example/en/module/websourcesociallogin/callback</code>. Corrígela en Autenticación.</li>
+<li><strong>AADSTS7000215: Invalid client secret</strong> : Has copiado el «Secret ID» en lugar del <strong>Valor</strong>, o el secreto ha caducado: crea uno nuevo.</li>
+<li><strong>AADSTS700016 / AADSTS50020: Application not found in the tenant</strong> : El tipo de cuenta del registro o el campo «Tenant» del módulo no coinciden (p. ej. cuenta personal con el inquilino «organizations»).</li>
+<li><strong>AADSTS65001: Consent required</strong> : Un administrador de la organización del cliente debe aprobar la app, o el cliente debe aceptar la solicitud.</li>
+<li><strong>Se vuelve a pedir el correo electrónico al cliente</strong> : Es de esperar: Microsoft no certifica la propiedad del correo (protección contra el ataque nOAuth). Añadir el claim <code>xms_edov</code> (paso 5) evita este paso cuando Microsoft lo facilita.</li>
+</ul>
+<p><strong>Enlaces oficiales</strong> : <a href="https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade/quickStartType~/null/sourceType/Microsoft_AAD_IAM">Registros de aplicaciones de Entra</a> · <a href="https://learn.microsoft.com/entra/identity-platform/v2-oauth2-auth-code-flow">Documentación del flujo de código de autorización</a></p>
+<h3 id="6-apple">6. Apple</h3>
+<p>Sign in with Apple: la más técnica de las redes. Requiere el Apple Developer Program (99 USD/año), un Services ID, una clave privada <code>.p8</code> y una dirección HTTPS. El módulo genera él mismo el «client secret» (un JWT firmado con ES256) en cada inicio de sesión a partir de tu clave: no tienes que renovarlo cada 6 meses. Apple puede ocultar el correo del cliente (dirección de retransmisión @privaterelay.appleid.com).</p>
+<ul>
+<li><strong>Consola</strong> : <a href="https://developer.apple.com/account/resources/identifiers/list/serviceId">Apple Developer</a></li>
+<li><strong>URL de retorno a registrar</strong> : <code>https://your-shop.example/en/module/websourcesociallogin/callback</code></li>
+</ul>
+<h4 id="paso-1-unete-al-apple-developer-program">Paso 1. Únete al Apple Developer Program</h4>
+<p><em>Dónde : developer.apple.com/programs &gt; Enroll</em></p>
+<p>La membresía es de pago (99 USD/año) y puede tardar de 1 a 2 días para una empresa (número D-U-N-S).</p>
+<h4 id="paso-2-crea-un-app-id-con-sign-in-with-apple">Paso 2. Crea un App ID con «Sign in with Apple»</h4>
+<p><em>Dónde : Certificates, Identifiers &amp; Profiles &gt; Identifiers &gt; + &gt; App IDs &gt; App</em></p>
+<p>Descripción y Bundle ID (p. ej. <code>com.yourstore.web</code>). En Capabilities, marca <strong>Sign in with Apple</strong> y luego Continue &gt; Register. Este App ID sirve como «Primary App ID».</p>
+<h4 id="paso-3-crea-un-services-id-client-id">Paso 3. Crea un Services ID (= Client ID)</h4>
+<p><em>Dónde : Identifiers &gt; + &gt; Services IDs</em></p>
+<p>Descripción e Identifier (p. ej. <code>com.yourstore.signin</code>): este <strong>Identifier es el Client ID</strong>. Marca <strong>Sign in with Apple</strong> y haz clic en <strong>Configure</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Campos a rellenar</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary App ID</td>
+<td>el App ID creado en el paso 2</td>
+</tr>
+<tr>
+<td>Domains and Subdomains</td>
+<td>your-shop.example (sin https://)</td>
+</tr>
+<tr>
+<td>Return URLs</td>
+<td><code>https://your-shop.example/en/module/websourcesociallogin/callback</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="paso-4-crea-una-clave-privada">Paso 4. Crea una clave privada</h4>
+<p><em>Dónde : Keys &gt; + &gt; Key Name &gt; Sign in with Apple &gt; Configure</em></p>
+<p>Elige el Primary App ID, confirma y <strong>descarga el archivo <code>AuthKey_XXXXXXXXXX.p8</code></strong>: Apple solo lo ofrece una vez, guárdalo en un lugar seguro. Anota el <strong>Key ID</strong> (10 caracteres).</p>
+<h4 id="paso-5-localiza-el-team-id">Paso 5. Localiza el Team ID</h4>
+<p><em>Dónde : developer.apple.com/account &gt; Membership details &gt; Team ID</em></p>
+<p>Identificador de 10 caracteres.</p>
+<h4 id="paso-6-rellena-el-modulo">Paso 6. Rellena el módulo</h4>
+<p><em>Dónde : Este módulo &gt; Apple</em></p>
+<p>Services ID, Team ID, Key ID y luego pega el <strong>contenido completo</strong> del archivo .p8 (desde <code>-----BEGIN PRIVATE KEY-----</code> hasta <code>-----END PRIVATE KEY-----</code>) en el campo «Clave privada». Se cifra en la base de datos y nunca se reenvía al navegador. Activa Apple y guarda.</p>
+<h4 id="paso-7-pasar-a-produccion-y-correos-de-retransmision">Paso 7. Pasar a producción y correos de retransmisión</h4>
+<p><em>Dónde : Certificates, Identifiers &amp; Profiles &gt; More &gt; Configure Sign in with Apple for Email Communication</em></p>
+<p>Apple no tiene modo «prueba»: todo funciona en cuanto se configura. Si un cliente elige «Hide My Email», tus correos transaccionales pasan por una retransmisión de Apple: registra allí tu dominio de envío y tus direcciones de remitente (SPF y DKIM válidos), o no se entregarán. Apple también puede pedirte que verifiques el dominio colocando un archivo en <code>/.well-known/</code>.</p>
+<p><strong>Permisos (ámbitos)</strong> : Ámbitos solicitados: `. El módulo recibe: identificador de Apple (sub), correo electrónico (real o de retransmisión), estado de verificación y el nombre solo en la primera autorización.</p>
+<p><strong>Errores frecuentes</strong></p>
+<ul>
+<li><strong>invalid_client</strong> : El Services ID, el Team ID, el Key ID o la clave .p8 no coinciden, o la clave no está asociada al Primary App ID correcto. Vuelve a crear la clave si es necesario.</li>
+<li><strong>invalid_request: Invalid web redirect url / redirect_uri mismatch</strong> : Las «Return URLs» del Services ID difieren de <code>https://your-shop.example/en/module/websourcesociallogin/callback</code>, o el dominio no está en «Domains and Subdomains».</li>
+<li><strong>Al volver al sitio aparece «sesión caducada» tras Apple</strong> : Apple responde con un POST desde otro dominio: el sitio debe estar en HTTPS (cookie SameSite=None; Secure). Comprueba el certificado y que la cookie de vinculación no esté bloqueada.</li>
+<li><strong>El nombre y los apellidos están vacíos</strong> : Apple solo envía el nombre en la primera autorización. El cliente puede revocar el acceso en appleid.apple.com &gt; Sign-In and Security &gt; Sign in with Apple y volver a intentarlo.</li>
+<li><strong>Los correos no se entregan a @privaterelay.appleid.com</strong> : Registra tu dominio de envío en «Configure Sign in with Apple for Email Communication» (paso 7).</li>
+</ul>
+<p><strong>Enlaces oficiales</strong> : <a href="https://developer.apple.com/account/resources/identifiers/list/serviceId">Apple Developer Services IDs</a> · <a href="https://developer.apple.com/documentation/signinwithapple/configuring-your-webpage-for-sign-in-with-apple">Documentación de Sign in with Apple (web)</a></p>
+<h3 id="7-github">7. GitHub</h3>
+<p>GitHub (OAuth App). Ideal para un público de desarrolladores. El módulo solo utiliza los correos marcados como «verified» por GitHub. Calcula 5 minutos. Gratis.</p>
+<ul>
+<li><strong>Consola</strong> : <a href="https://github.com/settings/developers">Configuración de desarrollador de GitHub</a></li>
+<li><strong>URL de retorno a registrar</strong> : <code>https://your-shop.example/en/module/websourcesociallogin/callback</code></li>
+</ul>
+<h4 id="paso-1-abre-la-configuracion-de-desarrollador">Paso 1. Abre la configuración de desarrollador</h4>
+<p><em>Dónde : github.com &gt; tu avatar &gt; Settings &gt; Developer settings &gt; OAuth Apps &gt; New OAuth App</em></p>
+<p>Para una app propiedad de una organización: Organization &gt; Settings &gt; Developer settings &gt; OAuth Apps.</p>
+<h4 id="paso-2-rellena-el-formulario">Paso 2. Rellena el formulario</h4>
+<p><em>Dónde : Register a new OAuth application</em></p>
+<p>GitHub admite <strong>una sola</strong> URL de retorno por OAuth App: crea una app por dominio de tienda.</p>
+<table>
+<thead>
+<tr>
+<th>Campos a rellenar</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application name</td>
+<td>el nombre de tu tienda</td>
+</tr>
+<tr>
+<td>Homepage URL</td>
+<td>https://your-shop.example</td>
+</tr>
+<tr>
+<td>Authorization callback URL</td>
+<td><code>https://your-shop.example/en/module/websourcesociallogin/callback</code></td>
+</tr>
+<tr>
+<td>Enable Device Flow</td>
+<td>déjalo sin marcar</td>
+</tr>
+</tbody>
+</table>
+<h4 id="paso-3-obten-el-client-id-y-genera-el-secreto">Paso 3. Obtén el Client ID y genera el secreto</h4>
+<p><em>Dónde : Tras «Register application» &gt; Client ID, luego «Generate a new client secret»</em></p>
+<p>Copia el <strong>Client ID</strong> y haz clic en <strong>Generate a new client secret</strong>: solo se muestra una vez, cópialo en este módulo de inmediato.</p>
+<h4 id="paso-4-ambitos">Paso 4. Ámbitos</h4>
+<p><em>Dónde : Este módulo &gt; GitHub &gt; Ámbitos</em></p>
+<p>Predeterminado <code>read:user user:email</code>: <code>user:email</code> permite leer los correos de la cuenta, incluido el principal verificado.</p>
+<h4 id="paso-5-pasar-a-produccion">Paso 5. Pasar a producción</h4>
+<p><em>Dónde : Application &gt; Advanced / logotipo</em></p>
+<p>Las OAuth Apps no tienen revisión ni modo de prueba: son utilizables de inmediato por todas las cuentas de GitHub. Añade un logotipo (Upload new logo). Si la organización de un cliente restringe el acceso a aplicaciones de terceros, verá «Request»: el administrador de su organización tendrá que aprobarlo.</p>
+<p><strong>Permisos (ámbitos)</strong> : Ámbitos solicitados: `. El módulo recibe: identificador de GitHub (id), nombre y correo principal verificado.</p>
+<p><strong>Errores frecuentes</strong></p>
+<ul>
+<li><strong>redirect_uri_mismatch</strong> : La URL de retorno de la OAuth App difiere de <code>https://your-shop.example/en/module/websourcesociallogin/callback</code> (solo se admite una URL por app y su ruta debe empezar por la registrada).</li>
+<li><strong>incorrect_client_credentials</strong> : Client ID o secreto incorrectos: vuelve a generar un secreto.</li>
+<li><strong>bad_verification_code</strong> : El código ya se ha usado o ha caducado (10 minutos): vuelve a empezar el inicio de sesión.</li>
+<li><strong>No se recibe ningún correo electrónico</strong> : La cuenta no tiene dirección verificada (o se ha eliminado el ámbito user:email): el cliente introduce su correo y lo confirma mediante un enlace.</li>
+</ul>
+<p><strong>Enlaces oficiales</strong> : <a href="https://github.com/settings/developers">GitHub OAuth Apps</a> · <a href="https://docs.github.com/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps">Documentación de OAuth de GitHub</a></p>
+<h3 id="problemas-comunes-todas-las-redes">Problemas comunes (todas las redes)</h3>
+<ul>
+<li><strong>No aparece ningún botón</strong> : Una red solo es visible si está <strong>activada Y completa</strong> (todos los campos obligatorios rellenos) y la ubicación está marcada en «Dónde mostrar los botones». Las redes incompletas permanecen invisibles para tus clientes.</li>
+<li><strong>«Sesión caducada» al volver de la red</strong> : La cookie de vinculación se ha bloqueado (navegador en modo privado estricto, dominio distinto entre www y sin www) o la petición ha tardado más de 10 minutos. Vuelve a intentarlo; usa siempre la misma dirección (la URL de retorno de arriba es la de la tienda).</li>
+<li><strong>La red rechaza una URL «http://»</strong> : Pasa la tienda a HTTPS (Parámetros de la tienda &gt; Tráfico y SEO &gt; Activar SSL en todas las páginas). La URL de retorno se muestra en https.</li>
+<li><strong>Tienda multilingüe o varios dominios</strong> : La URL de retorno es la misma para todos los idiomas de un dominio (usa el idioma predeterminado). Con varios dominios/tiendas, registra la URL de cada tienda en la red (se muestra en cada tienda).</li>
+</ul>
+<h2 id="6-personalizacion-de-los-botones">6. Personalización de los botones</h2>
+<p>Pestaña <strong>Aspecto y ubicaciones</strong>: la vista previa se actualiza en directo.</p>
+<table>
+<thead>
+<tr>
+<th>Ajuste</th>
+<th>Opciones</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Estilo</td>
+<td><em>Contorno</em> (fondo blanco, borde del tema), <em>Sólido</em> (color de marca de la red), <em>Neutro</em> (colores del tema)</td>
+</tr>
+<tr>
+<td>Disposición</td>
+<td>columna a ancho completo, o cuadrícula de iconos</td>
+</tr>
+<tr>
+<td>Forma</td>
+<td>cuadrada, redondeada (tema), pastilla</td>
+</tr>
+<tr>
+<td>Solo icono</td>
+<td>oculta el texto (conservado para lectores de pantalla)</td>
+</tr>
+<tr>
+<td>Radio, borde</td>
+<td>en píxeles (0 a 32 y 0 a 4)</td>
+</tr>
+<tr>
+<td>Colores</td>
+<td>fondo, texto, borde: <code>#rgb</code>, <code>#rrggbb</code>, <code>rgb()</code>, <code>rgba()</code>, <code>transparent</code> o <code>var(--variable-del-tema)</code>; cualquier otro valor se rechaza</td>
+</tr>
+<tr>
+<td>Separador «o»</td>
+<td>mostrado o no</td>
+</tr>
+<tr>
+<td>Última red utilizada</td>
+<td>se pone primero (cookie local, sin datos personales)</td>
+</tr>
+</tbody>
+</table>
+<p>Los logotipos de Google y Microsoft conservan sus colores oficiales, como exigen sus guías de marca.</p>
+<table>
+<thead>
+<tr>
+<th>Contorno</th>
+<th>Sólido</th>
+<th>Neutro</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="" src="../img/buttons-en-outline.png" /></td>
+<td><img alt="" src="../img/buttons-en-brand.png" /></td>
+<td><img alt="" src="../img/buttons-en-neutral.png" /></td>
+</tr>
+</tbody>
+</table>
+<h3 id="ubicaciones">Ubicaciones</h3>
+<p>Marca dónde mostrar los botones: <strong>página de inicio de sesión</strong>, <strong>página de registro</strong>, <strong>pago</strong> (información personal), <strong>cabecera</strong> (menú «Mi cuenta», visitantes), <strong>ventana de inicio de sesión de la lista de deseos</strong>. Los botones nunca se muestran a un cliente ya conectado.</p>
+<p><img alt="Aspecto y ubicaciones" src="../img/bo-en-appearance.png" /></p>
+<h3 id="textos-y-rgpd">Textos y RGPD</h3>
+<p>Pestaña <strong>Textos y RGPD</strong>: texto del botón (por idioma), separador y aviso informativo mostrado bajo los botones (adáptalo a tu política de privacidad).</p>
+<p><img alt="Textos y RGPD" src="../img/bo-en-texts-gdpr.png" /></p>
+<h2 id="7-compatibilidad-con-el-tema">7. Compatibilidad con el tema</h2>
+<p>El módulo se apoya en dos hooks:</p>
+<ul>
+<li><code>displayCustomerLoginFormAfter</code>: hook nativo del formulario de inicio de sesión (Classic, Hummingbird y la mayoría de temas de terceros). No hay nada que hacer: los botones se muestran en la página de inicio de sesión.</li>
+<li><code>displayWebsourceSocialLogin</code>: hook propio del módulo, que hay que añadir en tu tema para las demás ubicaciones, con el parámetro <code>place</code>: <code>register</code>, <code>checkout</code>, <code>header</code>, <code>wishlist</code>.</li>
+</ul>
+<p>Si una ubicación no se muestra, añade la llamada a la plantilla del tema (cópiala en tu tema hijo si es necesario) y luego vacía la caché de Smarty:</p>
+<pre><code class="language-smarty">{* Página de registro: themes/&lt;theme&gt;/templates/customer/registration.tpl, tras el formulario *}
+{hook h='displayWebsourceSocialLogin' place='register'}
+
+{* Pago: templates/checkout/_partials/steps/personal-information.tpl *}
+{hook h='displayWebsourceSocialLogin' place='checkout'}
+
+{* Cabecera menú «Mi cuenta» (visitante), en la plantilla de tu bloque de cuenta *}
+{hook h='displayWebsourceSocialLogin' place='header'}
+
+{* Ventana de la lista de deseos (modals/login.tpl del módulo blockwishlist, override del tema) *}
+{hook h='displayWebsourceSocialLogin' place='wishlist'}
+
+{* Página de inicio de sesión si tu tema no llama al hook nativo: templates/customer/authentication.tpl *}
+{hook h='displayCustomerLoginFormAfter'}
+</code></pre>
+<p>La página «Mi cuenta» recibe una tarjeta de <strong>Conexiones sociales</strong> a través del hook nativo <code>displayCustomerAccount</code>.</p>
+<p><strong>Estilos</strong>: <code>views/css/front.css</code> usa las variables CSS del tema (<code>--color-brand-*</code>, <code>--color-line</code>, <code>--radius-xl</code>...) con valores de reserva. Para un tema de terceros, ajusta estilo, colores y radio en la pestaña Aspecto, o sobrescribe <code>.wssl</code>, <code>.wssl-btn</code>, <code>.wssl__sep</code> en el CSS de tu tema.</p>
+<p>Tras un cambio de plantilla: Parámetros avanzados &gt; Rendimiento &gt; Vaciar caché.</p>
+<h2 id="8-rgpd-y-seguridad">8. RGPD y seguridad</h2>
+<h3 id="datos-almacenados">Datos almacenados</h3>
+<p>Tabla <code>ps_websourcesociallogin_link</code> (una fila por red vinculada): cliente, red, el ID del cliente en la red, correo recibido, fecha de consentimiento, fecha de creación, fecha del último inicio de sesión. Tabla <code>ps_websourcesociallogin_flow</code>: estados temporales de inicio de sesión (hasheados, se borran al caducar, de 10 minutos a 1 hora). <strong>No se almacena ni se registra ningún token de acceso.</strong> El log de PrestaShop solo guarda la red, el evento y un código corto (sin correo, token ni secreto); la dirección IP solo se conserva como hash para la limitación de tasa.</p>
+<p>Informa a tus clientes en tu política de privacidad: el módulo recibe de la red el ID, el nombre, los apellidos y el correo electrónico (no se publica nada en la red). Bajo los botones se muestra un aviso configurable.</p>
+<h3 id="exportacion-y-borrado">Exportación y borrado</h3>
+<p>Los vínculos se incluyen en la exportación de RGPD del cliente (<code>actionExportGDPRData</code>) y se borran con la cuenta (<code>actionDeleteGDPRCustomer</code>, borrado del cliente). Los clientes pueden desvincular una red ellos mismos en Mi cuenta &gt; Conexiones sociales.</p>
+<h3 id="protecciones">Protecciones</h3>
+<ul>
+<li><strong>Protección contra el robo de cuenta</strong>: nunca se fusionan automáticamente. Correo verificado que coincide con un cliente existente: se exige contraseña (5 intentos como máximo). Correo sin verificar o ausente: enlace de confirmación, mismo navegador. Microsoft: el correo se trata como no verificado salvo que esté presente el claim <code>xms_edov</code> (protección nOAuth).</li>
+<li><code>state</code> aleatorio de 256 bits, de un solo uso, 10 minutos, vinculado al navegador mediante una cookie <code>HttpOnly</code>; <code>nonce</code> de OpenID Connect; PKCE S256 donde la red lo admite.</li>
+<li>id_token: solo RS256 (se rechazan <code>none</code> y HS256), firma comprobada mediante JWKS, <code>iss</code>, <code>aud</code>, <code>exp</code>, <code>iat</code>, <code>nbf</code> verificados.</li>
+<li>Redirecciones restringidas a una lista blanca (sin redirección abierta).</li>
+<li>Secretos cifrados en reposo (cifrado de PrestaShop), nunca en el HTML ni en JavaScript.</li>
+<li>Limitación de tasa: 30 inicios por cada 10 minutos por IP.</li>
+<li>Vincular y desvincular usan POST con un token CSRF.</li>
+</ul>
+<h2 id="9-resolucion-de-problemas-y-preguntas-frecuentes">9. Resolución de problemas y preguntas frecuentes</h2>
+<p><strong>No se muestra ningún botón.</strong> La red debe estar activada y completa, y la ubicación marcada. Comprueba el hook del tema (sección 7), vacía la caché. Un cliente ya conectado nunca ve los botones.</p>
+<p><strong>«redirect_uri_mismatch» o similar.</strong> La URL registrada en la red difiere de la del módulo: cópiala con el botón Copiar (https, mismo dominio con o sin www, sin «/» final). Un cambio puede tardar unos minutos en aplicarse.</p>
+<p><strong>Solo pueden iniciar sesión mis propias cuentas.</strong> La aplicación está en modo de prueba/desarrollo en la red: publícala (ver el final de cada guía).</p>
+<p><strong>«Sesión caducada» al regresar.</strong> Cookie bloqueada, dominio distinto (www o no) o más de 10 minutos transcurridos: vuelve a intentarlo, usando siempre la misma dirección.</p>
+<p><strong>El cliente no tiene correo electrónico.</strong> Introduce uno y lo confirma por enlace (X, Microsoft, retransmisión de Apple...).</p>
+<p><strong>¿Dónde están los errores?</strong> Parámetros avanzados &gt; Información &gt; Logs: filtra por <code>[websourcesociallogin]</code>.</p>
+<p><strong>¿Tienda multilingüe o multitienda?</strong> La URL de retorno es la misma para todos los idiomas de un dominio. Con varios dominios o tiendas, registra la URL de cada tienda en la red (se muestra en cada contexto).</p>
+<p><strong>Mi tema es de terceros y falta una ubicación.</strong> Ver la sección 7.</p>
+<p><strong>¿Tiene coste?</strong> El módulo es gratuito; las redes listadas no cobran por el inicio de sesión.</p>
+<h2 id="10-desinstalacion">10. Desinstalación</h2>
+<p>Módulos &gt; Websource Social Login &gt; Desinstalar: elimina las dos tablas del módulo (vínculos y estados temporales) y todos sus ajustes. <strong>Los vínculos red-cliente se pierden entonces</strong>: los clientes creados a través de una red conservan su cuenta pero no tienen contraseña conocida y tendrán que usar «¿Has olvidado tu contraseña?». Exporta antes lo que necesites.</p>
+<h2 id="11-preguntas-frecuentes-para-desarrolladores-anadir-una-red">11. Preguntas frecuentes para desarrolladores: añadir una red</h2>
+<p>Las redes son clases <code>Websource\SocialLogin\Provider\ProviderInterface</code> (carpeta <code>src/Provider/</code>). Para un proveedor OpenID Connect, extiende <code>OidcProvider</code>; si no, <code>AbstractProvider</code>.</p>
+<ol>
+<li>Crea <code>src/Provider/MyNetworkProvider.php</code> implementando: <code>id()</code>, <code>label()</code>, <code>fields()</code> (campos de configuración: <code>client_id</code>, <code>client_secret</code>...), <code>defaultScopes()</code>, <code>usesPkce()</code>, <code>usesFormPost()</code>, <code>buildAuthorizationUrl(...)</code> y <code>fetchProfile(...)</code> que devuelve un objeto <code>Profile</code> (ID, correo, correo verificado, nombre, apellidos).</li>
+<li>Regístralo en <code>ProviderRegistry::default()</code>.</li>
+<li>Añade su guía en <code>src/Guide/data_fr.php</code>, <code>data_en.php</code> (y <code>data_es.php</code>) (claves <code>intro</code>, <code>console</code>, <code>steps</code>, <code>scopes</code>, <code>errors</code>, <code>links</code>) y su logotipo en <code>src/Render/IconLibrary.php</code>.</li>
+<li>Ejecuta las pruebas: <code>php tests/run.php</code> (no requieren PrestaShop ni red; los proveedores se prueban con un cliente HTTP ficticio).</li>
+</ol>
+<p>La protección contra el robo de cuenta y el flujo de vinculación viven en el núcleo (<code>Linking\LinkingService</code>, <code>Flow\FlowService</code>): un proveedor solo tiene que devolver un <code>Profile</code> fiable, indicando con honestidad si el correo está verificado.</p>
+<h2 id="12-historial-de-cambios">12. Historial de cambios</h2>
+<p>Ver <a href="../../CHANGELOG.md">CHANGELOG.md</a>. Versión 1.0.0: primera publicación pública.</p>
+<h2 id="13-licencia-y-soporte">13. Licencia y soporte</h2>
+<p>Academic Free License 3.0 (AFL-3.0), ver <code>LICENSE.md</code>. Bibliotecas de terceros: ver <code>THIRD_PARTY.md</code>. Informa de un problema en <a href="https://github.com/Websource-fr/websourcesociallogin/issues">GitHub</a> o a través de <a href="https://websource.fr">websource.fr</a>.</p></body></html>
